@@ -5,15 +5,15 @@
 
 ## ✨ Latest Insight
 
-**[WebAssembly use cases](insights/2026-11-29-webassembly-use-cases.md)** · November 29, 2026
+**[API versioning strategies](insights/2026-12-07-api-versioning-strategies.md)** · December 07, 2026
 
 ## 📅 Recent Posts
 
+- [2026-12-07-api-versioning-strategies](insights/2026-12-07-api-versioning-strategies.md)
 - [2026-11-29-webassembly-use-cases](insights/2026-11-29-webassembly-use-cases.md)
 - [2026-11-28-git-internals-and-advanced-workflows](insights/2026-11-28-git-internals-and-advanced-workflows.md)
 - [2026-11-27-shell-scripting-productivity-tips](insights/2026-11-27-shell-scripting-productivity-tips.md)
 - [2026-11-26-regular-expressions-deep-dive](insights/2026-11-26-regular-expressions-deep-dive.md)
-- [2026-11-25-http2-and-http3-improvements](insights/2026-11-25-http2-and-http3-improvements.md)
 
 ## 🚀 About
 
