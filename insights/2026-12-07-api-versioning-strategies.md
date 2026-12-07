@@ -3,60 +3,65 @@
 
 ## 🧠 Overview
 
-API versioning is less a technical problem than a communication problem. Every public endpoint is a promise, and the moment someone builds on it, you lose the freedom to change it casually. Versioning is the mechanism that lets you keep evolving while honoring those promises. Whether you put `v2` in the URL, a header, or a date string matters far less than whether you have a clear policy for what counts as breaking, how long old versions live, and how clients find out.
+API versioning is less a technical problem than a communication problem. Every public API is a promise, and a version number is how you tell consumers which promise they're relying on. The hard part isn't choosing between `/v1/` and a header. It's deciding what counts as a breaking change, and how long you'll keep honoring old promises.
 
-The most common mistake is versioning too eagerly. Many changes are additive: new optional fields, new endpoints, new enum values (if clients are tolerant). These don't need a new version. Reserve a major version for real breaks: removing fields, changing types, altering semantics. If you're cutting a new major version every six months, your design process has a problem that versioning won't fix. Invest in the robustness principle ("be liberal in what you accept") and in consumer-driven contract tests first.
+Most teams over-engineer this early and under-invest later. They debate URL versus header for a week, then ship with no deprecation policy, no usage telemetry, and no idea who is still calling v1. My opinion: **the best versioning strategy is the one that lets you avoid new versions for as long as possible**. Additive changes (new optional fields, new endpoints) don't need a version bump. Reserve major versions for real breaks like removed fields, changed semantics, or altered auth.
 
-The second insight is that every version you ship is a version you maintain. Two live versions means double the test surface, double the docs, and double the security patching. The best-run APIs (Stripe, GitHub) isolate version differences in a thin translation layer, so core logic exists once and old versions are just adapters over the current model. Plan your sunset policy on day one, not when you want to delete code.
+When you do version, make it boring and visible. URL path versioning (`/v2/orders`) is cache-friendly, easy to debug with `curl`, and easy to route at the gateway. Header or media-type versioning is arguably "purer" REST, but it hides the contract from logs, browser bars, and casual debugging. For most teams, boring wins.
 
 ## 💡 Key Concepts
 
-- **URL path versioning (`/v1/users`)**: Most visible, easiest to debug, cache-friendly, and trivial to route. My default recommendation for public APIs.
-- **Header/media-type versioning (`Accept: application/vnd.myapp.v2+json`)**: Keeps URLs stable and is arguably more "RESTful," but harder to test in a browser and easy for clients to forget.
-- **Date-based versioning (`X-API-Version: 2026-12-01`)**: Pins each client to the API as it was when they integrated, with upgrades being explicit. Powerful, but requires the adapter-layer discipline mentioned above.
-- **Breaking vs. non-breaking changes**: Define this in writing. Adding a field is safe; renaming, removing, or tightening validation is not.
-- **Deprecation signaling**: Use `Deprecation` and `Sunset` HTTP headers (RFC 8594) so clients can detect retirement programmatically.
+- **Define "breaking" explicitly.** Removing or renaming fields, changing types, tightening validation, and altering error formats are breaking. Adding optional fields is not. Write this down and enforce it with contract tests.
+- **Prefer additive evolution.** Tolerant readers on the client and additive changes on the server dramatically reduce how often you need a new version.
+- **Deprecate with signals, not surprises.** Use `Deprecation` and `Sunset` headers (RFC 8594), changelogs, and direct outreach to heavy consumers.
+- **Version at the edge, not everywhere.** Translate old versions to the current internal model in one adapter layer instead of forking business logic.
+- **Measure usage per version.** You can't sunset what you can't see. Log version and client ID on every request.
 
 ## 🐍 Python Example
 
-A Flask app that supports path versioning and shares one core function, with a thin adapter per version and deprecation headers on v1. Install with `pip install flask`.
+A small Flask-style service using only the standard library plus Flask, with URL versioning, a shared core, and deprecation headers:
 
 ```python
-from flask import Flask, jsonify
+# pip install flask
+from flask import Flask, jsonify, request
+from datetime import date
 
 app = Flask(__name__)
 
-# Single source of truth: the current internal model
-def get_user_core(user_id):
+# Single internal model: business logic lives here, once.
+def get_user(user_id: int) -> dict:
     return {"id": user_id, "first_name": "Ada", "last_name": "Lovelace",
             "email": "ada@example.com"}
 
-# Version adapters: each translates the core model to its public shape
-def user_v1(u):
+# Version adapters: translate the internal model to each public contract.
+def present_v1(user: dict) -> dict:
     # v1 exposed a single "name" field
-    return {"id": u["id"], "name": f'{u["first_name"]} {u["last_name"]}',
-            "email": u["email"]}
+    return {"id": user["id"], "name": f'{user["first_name"]} {user["last_name"]}',
+            "email": user["email"]}
 
-def user_v2(u):
+def present_v2(user: dict) -> dict:
     # v2 splits the name into parts
-    return {"id": u["id"], "first_name": u["first_name"],
-            "last_name": u["last_name"], "email": u["email"]}
+    return {"id": user["id"], "first_name": user["first_name"],
+            "last_name": user["last_name"], "email": user["email"]}
 
-ADAPTERS = {"v1": user_v1, "v2": user_v2}
+PRESENTERS = {"v1": present_v1, "v2": present_v2}
+SUNSETS = {"v1": date(2027, 6, 30)}  # v1 is deprecated
 
-@app.get("/<version>/users/<int:user_id>")
-def get_user(version, user_id):
-    adapter = ADAPTERS.get(version)
-    if adapter is None:
-        return jsonify(error=f"Unknown API version '{version}'"), 404
+@app.route("/<version>/users/<int:user_id>")
+def user_endpoint(version, user_id):
+    presenter = PRESENTERS.get(version)
+    if presenter is None:
+        return jsonify(error="unsupported_version",
+                       supported=list(PRESENTERS)), 404
 
-    resp = jsonify(adapter(get_user_core(user_id)))
+    # Telemetry: you can't retire v1 if you don't know who uses it
+    app.logger.info("api_call version=%s client=%s",
+                    version, request.headers.get("X-Client-Id", "unknown"))
 
-    # Signal deprecation so clients can detect it automatically
-    if version == "v1":
+    resp = jsonify(presenter(get_user(user_id)))
+    if version in SUNSETS:
         resp.headers["Deprecation"] = "true"
-        resp.headers["Sunset"] = "Wed, 01 Sep 2027 00:00:00 GMT"
-        resp.headers["Link"] = '</v2/users>; rel="successor-version"'
+        resp.headers["Sunset"] = SUNSETS[version].strftime("%a, %d %b %Y 00:00:00 GMT")
     return resp
 
 if __name__ == "__main__":
@@ -65,75 +70,76 @@ if __name__ == "__main__":
 
 ## 🟨 JavaScript Example
 
-An Express app using date-based header versioning, where each transform upgrades the response only up to the client's pinned date. Install with `npm i express`.
+An Express app with version negotiation via the `Accept` header, falling back to a default version:
 
 ```javascript
+// npm install express
 const express = require("express");
 const app = express();
 
-const LATEST = "2026-12-01";
+// Core domain logic, version-agnostic
+const getOrder = (id) => ({
+  id,
+  totalCents: 4999,
+  currency: "USD",
+  status: "shipped",
+});
 
-// Ordered list of changes, newest last. Each one only applies to clients
-// pinned BEFORE its date, downgrading the latest shape to the old one.
-const downgrades = [
-  {
-    date: "2026-06-01",
-    apply: (o) => {
-      // Before June 2026, "amount" was a float in dollars, not integer cents
-      const { amount_cents, ...rest } = o;
-      return { ...rest, amount: amount_cents / 100 };
-    },
-  },
-];
+// Per-version response shapes
+const presenters = {
+  1: (o) => ({ id: o.id, total: o.totalCents / 100, status: o.status }),
+  2: (o) => ({
+    id: o.id,
+    total: { amount: o.totalCents, currency: o.currency },
+    status: o.status,
+  }),
+};
 
-function versionMiddleware(req, res, next) {
-  const requested = req.get("X-API-Version") || LATEST;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(requested)) {
-    return res.status(400).json({ error: "Invalid X-API-Version format" });
+const DEFAULT_VERSION = 1; // pin legacy clients that send nothing
+const LATEST = 2;
+
+// Middleware: parse "Accept: application/vnd.myapp.v2+json"
+function negotiateVersion(req, res, next) {
+  const match = /application\/vnd\.myapp\.v(\d+)\+json/.exec(req.get("Accept") || "");
+  const version = match ? Number(match[1]) : DEFAULT_VERSION;
+
+  if (!presenters[version]) {
+    return res.status(406).json({ error: "unsupported_version", latest: LATEST });
   }
-  req.apiVersion = requested;
-  res.set("X-API-Version", requested); // echo back what we honored
+  req.apiVersion = version;
+  // Vary is critical so caches don't serve v1 bodies to v2 clients
+  res.set("Vary", "Accept");
+  res.type(`application/vnd.myapp.v${version}+json`);
   next();
 }
 
-function downgradeFor(version, payload) {
-  // ISO dates compare correctly as strings
-  return downgrades
-    .filter((d) => version < d.date)
-    .reverse() // apply newest downgrade first
-    .reduce((acc, d) => d.apply(acc), payload);
-}
-
-app.use(versionMiddleware);
-
-app.get("/invoices/:id", (req, res) => {
-  const invoice = { id: req.params.id, amount_cents: 4999, currency: "USD" };
-  res.json(downgradeFor(req.apiVersion, invoice));
+app.get("/orders/:id", negotiateVersion, (req, res) => {
+  const order = getOrder(req.params.id);
+  res.json(presenters[req.apiVersion](order));
 });
 
 app.listen(3000, () => console.log("Listening on :3000"));
 ```
 
-Try `curl -H "X-API-Version: 2026-01-01" localhost:3000/invoices/1` and compare it to the default.
-
 ## ⚖️ When To Use / When To Avoid
 
-| Strategy | Good fit | Bad fit |
+| Approach | Good fit | Bad fit |
 |---|---|---|
-| **URL path** | Public APIs, many third-party consumers, simple tooling | Highly granular, per-resource evolution |
-| **Header / media type** | Hypermedia-style APIs, teams who control clients | Browser-driven debugging, casual integrators |
-| **Date-based** | Long-lived integrations, payments, platforms | Small teams without capacity for adapter layers |
-| **No versioning (additive only)** | Internal services with coordinated deploys | Any API with clients you can't contact |
+| **URL path (`/v2/`)** | Public APIs, many third-party consumers, easy debugging | Hypermedia purists; very fine-grained per-resource evolution |
+| **Header / media type** | Mature platforms, sophisticated clients, per-resource versioning | Small teams, browser-driven testing, CDN-heavy setups without `Vary` discipline |
+| **Query param (`?v=2`)** | Quick experiments, internal tools | Anything with caching or long-term stability needs |
+| **No explicit version (additive only)** | Internal APIs where you control all clients | Public APIs with unknown consumers |
+| **GraphQL-style evolution** | Schema deprecation with field-level tracking | Teams without schema tooling |
 
-**Avoid** versioning every endpoint independently; it creates a combinatorial nightmare. **Avoid** query-string versions (`?v=2`), which tend to be dropped by caches and proxies. And avoid launching without a sunset policy.
+**Avoid** a new major version when an additive change would do. **Avoid** maintaining more than two or three live versions, since each one multiplies your testing and security burden.
 
 ## 📚 Further Reading
 
-- [RFC 8594: The Sunset HTTP Header Field](https://www.rfc-editor.org/rfc/rfc8594)
-- [Stripe Engineering: APIs as Infrastructure, Future-Proofing with Versioning](https://stripe.com/blog/api-versioning)
-- [GitHub Docs: REST API Versioning](https://docs.github.com/en/rest/about-the-rest-api/api-versions)
-- [Microsoft REST API Guidelines: Versioning](https://github.com/microsoft/api-guidelines)
-- [Semantic Versioning 2.0.0](https://semver.org/)
+- [RFC 8594: The Sunset HTTP Header Field](https://www.rfc-editor.org/rfc/rfc8594) for the standard way to announce retirement dates
+- [Stripe API Versioning](https://stripe.com/blog/api-versioning) for a masterclass in date-based versions and per-account pinning
+- [Microsoft REST API Guidelines: Versioning](https://github.com/microsoft/api-guidelines) for pragmatic rules on breaking changes
+- [MDN: HTTP Content Negotiation](https://developer.mozilla.org/en-US/docs/Web/HTTP/Content_negotiation) for how `Accept` and `Vary` actually work
+- [Semantic Versioning 2.0.0](https://semver.org) for the vocabulary behind "breaking" versus "compatible"
 
 ---
 *Auto-generated by [Daily Dev Insights Bot](https://github.com) · Powered by Claude AI*
