@@ -112,12 +112,29 @@ def generate_insight(topic: str, today: date) -> str:
     client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
     prompt = PROMPT_TEMPLATE.format(topic=topic, today=today.strftime("%B %d, %Y"))
 
+    # Claude Sonnet 5.5 runs adaptive thinking by default. Thinking tokens count
+    # toward max_tokens, and the newer tokenizer uses ~30% more tokens for the
+    # same text, so the budget is well above the old 2000.
     message = client.messages.create(
-        model="claude-sonnet-4-5",
-        max_tokens=2000,
+        model="claude-sonnet-5-5",
+        max_tokens=8000,
+        output_config={"effort": "medium"},
         messages=[{"role": "user", "content": prompt}],
     )
-    return message.content[0].text
+
+    # The response can begin with thinking blocks, so read text blocks by type
+    # instead of assuming content[0] is text.
+    text = "".join(block.text for block in message.content if block.type == "text").strip()
+
+    # Fail the run (instead of committing an empty or truncated post) if the
+    # model declined or ran out of tokens.
+    if message.stop_reason == "refusal":
+        raise RuntimeError(f"Claude declined to write about '{topic}'")
+    if message.stop_reason == "max_tokens" or not text:
+        raise RuntimeError(
+            f"Incomplete response for '{topic}' (stop_reason={message.stop_reason})"
+        )
+    return text
 
 def update_readme(insights_dir: Path, today: date, topic: str, filename: str):
     readme_path = Path("README.md")
