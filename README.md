@@ -5,15 +5,15 @@
 
 ## ✨ Latest Insight
 
-**[Code review best practices](insights/2026-12-08-code-review-best-practices.md)** · December 08, 2026
+**[System design: URL shortener](insights/2026-12-09-system-design-url-shortener.md)** · December 09, 2026
 
 ## 📅 Recent Posts
 
+- [2026-12-09-system-design-url-shortener](insights/2026-12-09-system-design-url-shortener.md)
 - [2026-12-08-code-review-best-practices](insights/2026-12-08-code-review-best-practices.md)
 - [2026-12-07-api-versioning-strategies](insights/2026-12-07-api-versioning-strategies.md)
 - [2026-11-29-webassembly-use-cases](insights/2026-11-29-webassembly-use-cases.md)
 - [2026-11-28-git-internals-and-advanced-workflows](insights/2026-11-28-git-internals-and-advanced-workflows.md)
-- [2026-11-27-shell-scripting-productivity-tips](insights/2026-11-27-shell-scripting-productivity-tips.md)
 
 ## 🚀 About
 
