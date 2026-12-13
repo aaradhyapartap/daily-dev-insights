@@ -5,15 +5,15 @@
 
 ## ✨ Latest Insight
 
-**[Zero-downtime deployments](insights/2026-12-12-zero-downtime-deployments.md)** · December 12, 2026
+**[Idempotency in API design](insights/2026-12-13-idempotency-in-api-design.md)** · December 13, 2026
 
 ## 📅 Recent Posts
 
+- [2026-12-13-idempotency-in-api-design](insights/2026-12-13-idempotency-in-api-design.md)
 - [2026-12-12-zero-downtime-deployments](insights/2026-12-12-zero-downtime-deployments.md)
 - [2026-12-11-observability-logs-metrics-traces](insights/2026-12-11-observability-logs-metrics-traces.md)
 - [2026-12-09-system-design-url-shortener](insights/2026-12-09-system-design-url-shortener.md)
 - [2026-12-08-code-review-best-practices](insights/2026-12-08-code-review-best-practices.md)
-- [2026-12-07-api-versioning-strategies](insights/2026-12-07-api-versioning-strategies.md)
 
 ## 🚀 About
 
