@@ -5,15 +5,15 @@
 
 ## ✨ Latest Insight
 
-**[Idempotency in API design](insights/2026-12-13-idempotency-in-api-design.md)** · December 13, 2026
+**[Backpressure and flow control](insights/2026-12-14-backpressure-and-flow-control.md)** · December 14, 2026
 
 ## 📅 Recent Posts
 
+- [2026-12-14-backpressure-and-flow-control](insights/2026-12-14-backpressure-and-flow-control.md)
 - [2026-12-13-idempotency-in-api-design](insights/2026-12-13-idempotency-in-api-design.md)
 - [2026-12-12-zero-downtime-deployments](insights/2026-12-12-zero-downtime-deployments.md)
 - [2026-12-11-observability-logs-metrics-traces](insights/2026-12-11-observability-logs-metrics-traces.md)
 - [2026-12-09-system-design-url-shortener](insights/2026-12-09-system-design-url-shortener.md)
-- [2026-12-08-code-review-best-practices](insights/2026-12-08-code-review-best-practices.md)
 
 ## 🚀 About
 
