@@ -5,15 +5,15 @@
 
 ## ✨ Latest Insight
 
-**[Async/Await patterns and event loops](insights/2026-12-16-asyncawait-patterns-and-event-loops.md)** · December 16, 2026
+**[Graph algorithms and real-world applications](insights/2026-12-17-graph-algorithms-and-real-world-applications.md)** · December 17, 2026
 
 ## 📅 Recent Posts
 
+- [2026-12-17-graph-algorithms-and-real-world-applications](insights/2026-12-17-graph-algorithms-and-real-world-applications.md)
 - [2026-12-16-asyncawait-patterns-and-event-loops](insights/2026-12-16-asyncawait-patterns-and-event-loops.md)
 - [2026-12-15-finite-state-machines-in-software](insights/2026-12-15-finite-state-machines-in-software.md)
 - [2026-12-14-backpressure-and-flow-control](insights/2026-12-14-backpressure-and-flow-control.md)
 - [2026-12-13-idempotency-in-api-design](insights/2026-12-13-idempotency-in-api-design.md)
-- [2026-12-12-zero-downtime-deployments](insights/2026-12-12-zero-downtime-deployments.md)
 
 ## 🚀 About
 
