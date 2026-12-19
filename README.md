@@ -5,15 +5,15 @@
 
 ## ✨ Latest Insight
 
-**[REST vs GraphQL vs gRPC](insights/2026-12-18-rest-vs-graphql-vs-grpc.md)** · December 18, 2026
+**[Docker containerization best practices](insights/2026-12-19-docker-containerization-best-practices.md)** · December 19, 2026
 
 ## 📅 Recent Posts
 
+- [2026-12-19-docker-containerization-best-practices](insights/2026-12-19-docker-containerization-best-practices.md)
 - [2026-12-18-rest-vs-graphql-vs-grpc](insights/2026-12-18-rest-vs-graphql-vs-grpc.md)
 - [2026-12-17-graph-algorithms-and-real-world-applications](insights/2026-12-17-graph-algorithms-and-real-world-applications.md)
 - [2026-12-16-asyncawait-patterns-and-event-loops](insights/2026-12-16-asyncawait-patterns-and-event-loops.md)
 - [2026-12-15-finite-state-machines-in-software](insights/2026-12-15-finite-state-machines-in-software.md)
-- [2026-12-14-backpressure-and-flow-control](insights/2026-12-14-backpressure-and-flow-control.md)
 
 ## 🚀 About
 
