@@ -5,15 +5,15 @@
 
 ## ✨ Latest Insight
 
-**[Database indexing strategies](insights/2026-12-21-database-indexing-strategies.md)** · December 21, 2026
+**[OAuth 2.0 and JWT authentication flows](insights/2026-12-22-oauth-20-and-jwt-authentication-flows.md)** · December 22, 2026
 
 ## 📅 Recent Posts
 
+- [2026-12-22-oauth-20-and-jwt-authentication-flows](insights/2026-12-22-oauth-20-and-jwt-authentication-flows.md)
 - [2026-12-21-database-indexing-strategies](insights/2026-12-21-database-indexing-strategies.md)
 - [2026-12-20-design-patterns-observer-and-publishersubscriber](insights/2026-12-20-design-patterns-observer-and-publishersubscriber.md)
 - [2026-12-19-docker-containerization-best-practices](insights/2026-12-19-docker-containerization-best-practices.md)
 - [2026-12-18-rest-vs-graphql-vs-grpc](insights/2026-12-18-rest-vs-graphql-vs-grpc.md)
-- [2026-12-17-graph-algorithms-and-real-world-applications](insights/2026-12-17-graph-algorithms-and-real-world-applications.md)
 
 ## 🚀 About
 
