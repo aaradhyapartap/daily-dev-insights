@@ -5,15 +5,15 @@
 
 ## ✨ Latest Insight
 
-**[OAuth 2.0 and JWT authentication flows](insights/2026-12-22-oauth-20-and-jwt-authentication-flows.md)** · December 22, 2026
+**[Functional programming concepts](insights/2026-12-23-functional-programming-concepts.md)** · December 23, 2026
 
 ## 📅 Recent Posts
 
+- [2026-12-23-functional-programming-concepts](insights/2026-12-23-functional-programming-concepts.md)
 - [2026-12-22-oauth-20-and-jwt-authentication-flows](insights/2026-12-22-oauth-20-and-jwt-authentication-flows.md)
 - [2026-12-21-database-indexing-strategies](insights/2026-12-21-database-indexing-strategies.md)
 - [2026-12-20-design-patterns-observer-and-publishersubscriber](insights/2026-12-20-design-patterns-observer-and-publishersubscriber.md)
 - [2026-12-19-docker-containerization-best-practices](insights/2026-12-19-docker-containerization-best-practices.md)
-- [2026-12-18-rest-vs-graphql-vs-grpc](insights/2026-12-18-rest-vs-graphql-vs-grpc.md)
 
 ## 🚀 About
 
