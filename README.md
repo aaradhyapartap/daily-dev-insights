@@ -5,15 +5,15 @@
 
 ## ✨ Latest Insight
 
-**[Memory management and garbage collection](insights/2026-12-24-memory-management-and-garbage-collection.md)** · December 24, 2026
+**[Microservices communication patterns](insights/2026-12-25-microservices-communication-patterns.md)** · December 25, 2026
 
 ## 📅 Recent Posts
 
+- [2026-12-25-microservices-communication-patterns](insights/2026-12-25-microservices-communication-patterns.md)
 - [2026-12-24-memory-management-and-garbage-collection](insights/2026-12-24-memory-management-and-garbage-collection.md)
 - [2026-12-23-functional-programming-concepts](insights/2026-12-23-functional-programming-concepts.md)
 - [2026-12-22-oauth-20-and-jwt-authentication-flows](insights/2026-12-22-oauth-20-and-jwt-authentication-flows.md)
 - [2026-12-21-database-indexing-strategies](insights/2026-12-21-database-indexing-strategies.md)
-- [2026-12-20-design-patterns-observer-and-publishersubscriber](insights/2026-12-20-design-patterns-observer-and-publishersubscriber.md)
 
 ## 🚀 About
 
